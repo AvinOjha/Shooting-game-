@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon Strike - Retro FPS</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="game-container">
+        <!-- Main Canvas for 3D Game Rendering -->
+        <canvas id="game-canvas"></canvas>
+
+        <!-- Red vignette on damage / white vignette on shoot -->
+        <div id="damage-vignette"></div>
+        <div id="shoot-vignette"></div>
+
+        <!-- Crosshair & Hitmarker -->
+        <div id="crosshair-container">
+            <div id="crosshair"></div>
+            <div id="hitmarker"></div>
+        </div>
+
+        <!-- HUD Layer -->
+        <div id="hud-overlay" class="hidden">
+            <!-- Top HUD: Wave & Score -->
+            <div class="hud-top">
+                <div class="hud-box" id="wave-container">
+                    <span class="label">WAVE</span>
+                    <span class="value" id="wave-val">1</span>
+                </div>
+                <div class="hud-box" id="score-container">
+                    <span class="label">SCORE</span>
+                    <span class="value" id="score-val">00000</span>
+                </div>
+            </div>
+
+            <!-- Top Right: Minimap -->
+            <div class="hud-top-right">
+                <canvas id="minimap-canvas" width="150" height="150"></canvas>
+            </div>
+
+            <!-- Center Messages (Reload, Wave Clear, notifications) -->
+            <div id="hud-message" class="hidden">RELOAD</div>
+
+            <!-- Bottom HUD: Health, Armor, Weapon/Ammo -->
+            <div class="hud-bottom">
+                <!-- Health Area -->
+                <div class="hud-box hud-health">
+                    <span class="label">HEALTH</span>
+                    <div class="bar-container">
+                        <div id="health-bar" class="bar" style="width: 100%;"></div>
+                    </div>
+                    <span class="value" id="health-val">100</span>
+                </div>
+
+                <!-- Shield Area -->
+                <div class="hud-box hud-armor">
+                    <span class="label">SHIELD</span>
+                    <div class="bar-container">
+                        <div id="armor-bar" class="bar" style="width: 100%;"></div>
+                    </div>
+                    <span class="value" id="armor-val">100</span>
+                </div>
+
+                <!-- Ammo Area -->
+                <div class="hud-box hud-ammo">
+                    <span class="label">AMMO</span>
+                    <div class="ammo-display">
+                        <span class="value" id="ammo-clip">12</span>
+                        <span class="separator">/</span>
+                        <span class="value-small" id="ammo-reserve">36</span>
+                    </div>
+                    <span class="label-small" id="weapon-name">PLASMA RIFLE</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Screen Overlay: Start Menu -->
+        <div id="menu-start" class="menu-overlay">
+            <div class="menu-box">
+                <h1 class="glow-text">NEON STRIKE</h1>
+                <p class="subtitle">RETRO RAYCASTING FPS</p>
+                <div class="menu-buttons">
+                    <button id="btn-start" class="btn-primary">START GAME</button>
+                    <button id="btn-how" class="btn-secondary">HOW TO PLAY</button>
+                </div>
+                <div class="difficulty-select">
+                    <span class="label">DIFFICULTY:</span>
+                    <div class="diff-options">
+                        <button class="diff-btn active" data-diff="easy">RECRUIT</button>
+                        <button class="diff-btn" data-diff="medium">SOLDIER</button>
+                        <button class="diff-btn" data-diff="hard">NIGHTMARE</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Screen Overlay: Pause Menu -->
+        <div id="menu-pause" class="menu-overlay hidden">
+            <div class="menu-box">
+                <h1 class="glow-text">PAUSED</h1>
+                <p class="subtitle">GAME IS SUSPENDED</p>
+                <div class="menu-buttons">
+                    <button id="btn-resume" class="btn-primary">RESUME</button>
+                    <button id="btn-restart-pause" class="btn-secondary">RESTART</button>
+                </div>
+                <p class="pointer-hint">Click Resume or press ESC to unlock mouse pointer</p>
+            </div>
+        </div>
+
+        <!-- Screen Overlay: Game Over -->
+        <div id="menu-gameover" class="menu-overlay hidden">
+            <div class="menu-box">
+                <h1 class="glow-text error-glow">MISSION FAILED</h1>
+                <p class="subtitle" id="gameover-reason">YOU WERE OVERRUN</p>
+                <div class="stats-summary">
+                    <div class="stat-row">
+                        <span>WAVE REACHED:</span>
+                        <span id="final-wave" class="highlight">1</span>
+                    </div>
+                    <div class="stat-row">
+                        <span>FINAL SCORE:</span>
+                        <span id="final-score" class="highlight">00000</span>
+                    </div>
+                </div>
+                <div class="menu-buttons">
+                    <button id="btn-restart" class="btn-primary">TRY AGAIN</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Screen Overlay: Instructions Modal -->
+        <div id="instructions-modal" class="modal-overlay hidden">
+            <div class="modal-box">
+                <h2>HOW TO PLAY</h2>
+                <div class="instructions-content">
+                    <div class="instruction-group">
+                        <h3>CONTROLS</h3>
+                        <ul>
+                            <li><strong>W, A, S, D</strong> : Move Forward, Left, Backward, Right</li>
+                            <li><strong>Mouse Move</strong> : Look Around (Pointer Lock)</li>
+                            <li><strong>Left Click</strong> : Shoot Weapon</li>
+                            <li><strong>R Key</strong> : Reload Weapon</li>
+                            <li><strong>ESC Key</strong> : Pause Game / Release Mouse</li>
+                        </ul>
+                    </div>
+                    <div class="instruction-group">
+                        <h3>MISSION</h3>
+                        <p>Survive infinite waves of hostile neon entities. Destroy them to earn points. Your defensive shield regenerates automatically, but your health does not. Difficulty scales up with every wave.</p>
+                        <ul class="enemy-legend">
+                            <li><span class="dot chaser"></span> <strong>CHASER (Orange-Red)</strong>: Rushes straight at you to deal high melee damage.</li>
+                            <li><span class="dot spitter"></span> <strong>SPITTER (Cyan-Purple)</strong>: Stands back and shoots plasma fireballs.</li>
+                        </ul>
+                    </div>
+                </div>
+                <button id="btn-close-instructions" class="btn-primary">BACK TO MENU</button>
+            </div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
